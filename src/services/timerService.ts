@@ -5,6 +5,7 @@ const lsKey = "reactTimer_timers";
 const readDelay = 0;
 const createDelay = 0;
 const updateDelay = 0;
+const deleteDelay = 0;
 
 function delay(operation: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, operation));
@@ -59,9 +60,9 @@ export async function updateTimer(id: string, timerObj: Timer): Promise<Timer> {
   const oldTimersArr = await readTimers();
   const oldTimerObj = oldTimersArr.find((timer) => timer.id === id);
   if (typeof oldTimerObj === "undefined") {
-    throw new Error("Unknown id");
+    throw new Error(`Unknown id: ${id}`);
   }
-  const newTimerObj = { ...oldTimerObj, ...timerObj, id: oldTimerObj.id};
+  const newTimerObj = { ...oldTimerObj, ...timerObj, id: oldTimerObj.id };
 
   const newTimersArr = oldTimersArr.map((timer) => {
     if (timer.id === id) {
@@ -84,4 +85,28 @@ export async function updateTimer(id: string, timerObj: Timer): Promise<Timer> {
   }
 
   return newTimerObj;
+}
+
+export async function deleteTimer(id: string): Promise<boolean> {
+  const oldTimersArr = await readTimers();
+  const timerObjToDelete = oldTimersArr.find((timer) => timer.id === id);
+  if (typeof timerObjToDelete === "undefined") {
+    throw new Error(`Unknown id: ${id}`);
+  }
+  const newTimersArr = oldTimersArr.filter((timer) => timer.id !== id);
+
+  await delay(deleteDelay);
+
+  try {
+    window.localStorage.setItem(lsKey, JSON.stringify(newTimersArr));
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Unknown error: saving data to local storage", {
+      cause: error
+    });
+  }
+
+  return true;
 }

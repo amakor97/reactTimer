@@ -4,6 +4,7 @@ import type { Timer } from "../types/Timer";
 const lsKey = "reactTimer_timers";
 const readDelay = 0;
 const createDelay = 0;
+const updateDelay = 0;
 
 function delay(operation: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, operation));
@@ -52,4 +53,35 @@ export async function createTimer(timerObj: Timer): Promise<Timer> {
   }
 
   return timerTmpObj;
+}
+
+export async function updateTimer(id: string, timerObj: Timer): Promise<Timer> {
+  const oldTimersArr = await readTimers();
+  const oldTimerObj = oldTimersArr.find((timer) => timer.id === id);
+  if (typeof oldTimerObj === "undefined") {
+    throw new Error("Unknown id");
+  }
+  const newTimerObj = { ...oldTimerObj, ...timerObj, id: oldTimerObj.id};
+
+  const newTimersArr = oldTimersArr.map((timer) => {
+    if (timer.id === id) {
+      return newTimerObj;
+    }
+    return timer;
+  });
+
+  await delay(updateDelay);
+
+  try {
+    window.localStorage.setItem(lsKey, JSON.stringify(newTimersArr));
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Unknown error: saving data to local storage", {
+      cause: error
+    });
+  }
+
+  return newTimerObj;
 }

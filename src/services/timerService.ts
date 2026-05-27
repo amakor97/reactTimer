@@ -87,7 +87,7 @@ export async function updateTimer(id: string, timerObj: Timer): Promise<Timer> {
   return newTimerObj;
 }
 
-export async function deleteTimer(id: string): Promise<boolean> {
+export async function deleteTimer(id: string): Promise<Timer[]> {
   const oldTimersArr = await readTimers();
   const timerObjToDelete = oldTimersArr.find((timer) => timer.id === id);
   if (typeof timerObjToDelete === "undefined") {
@@ -108,5 +108,5 @@ export async function deleteTimer(id: string): Promise<boolean> {
     });
   }
 
-  return true;
+  return newTimersArr;
 }

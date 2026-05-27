@@ -1,6 +1,11 @@
 import type { TimerList } from "../types/TimerList";
 import { useState, useEffect } from "react";
-import { createTimer, readTimers, updateTimer } from "../services/timerService";
+import {
+  createTimer,
+  deleteTimer,
+  readTimers,
+  updateTimer
+} from "../services/timerService";
 import type { Timer } from "../types/Timer";
 
 const initialValue: TimerList = {
@@ -21,7 +26,7 @@ export function useTimerList() {
 
   async function fetchTimers(): Promise<void> {
     setTimerList((prev) => ({ ...prev, loading: true, error: null }));
-    
+
     try {
       const data = await readTimers();
       setTimerList(() => ({ timers: data, loading: false, error: null }));
@@ -82,12 +87,27 @@ export function useTimerList() {
     }
   }
 
+  async function removeTimer(id: string): Promise<void> {
+    setTimerList((prev) => ({ ...prev, error: null }));
+
+    try {
+      const newTimersArr = await deleteTimer(id);
+      setTimerList((prev) => ({ ...prev, timers: newTimersArr, error: null }));
+    } catch (error) {
+      setTimerList((prev) => ({
+        ...prev,
+        error: String(error)
+      }));
+    }
+  }
+
   return {
     timers: timerList.timers,
     loading: timerList.loading,
     error: timerList.error,
     fetchTimers,
     addTimer,
-    renewTimer
+    renewTimer,
+    removeTimer
   };
 }

@@ -13,22 +13,26 @@ export function useTimerList() {
   const [timerList, setTimerList] = useState(initialValue);
 
   useEffect(() => {
-    const fetchTimers = async (): Promise<void> => {
-      setTimerList((prev) => ({ ...prev, loading: true, error: null }));
-      try {
-        const data = await readTimers();
-        setTimerList(() => ({ timers: data, loading: false, error: null }));
-      } catch (error) {
-        setTimerList(() => ({
-          timers: [],
-          loading: false,
-          error: String(error)
-        }));
-      }
-    };
-
-    void fetchTimers();
+    async function fT() {
+      await fetchTimers();
+    }
+    void fT();
   }, []);
+
+  async function fetchTimers(): Promise<void> {
+    setTimerList((prev) => ({ ...prev, loading: true, error: null }));
+    
+    try {
+      const data = await readTimers();
+      setTimerList(() => ({ timers: data, loading: false, error: null }));
+    } catch (error) {
+      setTimerList(() => ({
+        timers: [],
+        loading: false,
+        error: String(error)
+      }));
+    }
+  }
 
   async function addTimer(timerObj: Timer): Promise<Timer | null> {
     setTimerList((prev) => ({ ...prev, error: null }));
@@ -82,6 +86,7 @@ export function useTimerList() {
     timers: timerList.timers,
     loading: timerList.loading,
     error: timerList.error,
+    fetchTimers,
     addTimer,
     renewTimer
   };
